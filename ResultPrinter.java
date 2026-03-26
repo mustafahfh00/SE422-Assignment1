@@ -11,8 +11,7 @@ public class ResultPrinter implements Runnable {
     }
 
     public void run() {
-        System.out.println();
-        System.out.println("===== PDF COUNT RESULTS =====");
+        System.out.println("Number of PDF Files Inside the inputted Directory");
         System.out.println("Using 1 thread: " + oneThreadResult);
         System.out.println("Using 4 threads: " + fourThreadResult);
         System.out.println("Using thread pool: " + threadPoolResult);
