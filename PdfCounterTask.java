@@ -7,12 +7,17 @@ public class PdfCounterTask implements Runnable {
     private List<File> files;
     private long count;
 
+    private boolean done;
+    private Object doneLock = new Object();
+
     public PdfCounterTask(File file) {
         this.file = file;
+        this.done = false;
     }
 
     public PdfCounterTask(List<File> files) {
         this.files = files;
+        this.done = false;
     }
 
     public void run() {
@@ -25,10 +30,20 @@ public class PdfCounterTask implements Runnable {
                 count += countPdfFiles(files.get(i));
             }
         }
+
+        synchronized (doneLock) {
+            done = true;
+        }
     }
 
     public long getCount() {
         return count;
+    }
+
+    public boolean isDone() {
+        synchronized (doneLock) {
+            return done;
+        }
     }
 
     private long countPdfFiles(File current) {
