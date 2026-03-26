@@ -7,19 +7,6 @@ import java.util.concurrent.Executors;
 
 public class Main {
 
-    /*
-     * Student 1: Your Name - your_email@example.com
-     * Student 2: Partner Name - partner_email@example.com
-     *
-     * References:
-     * 1) SE422 lecture notes and examples
-     * 2) Bryant - Chapter 1
-     * 3) Scott - Chapter 1, Chapter 10
-     * 4) Maurice - Chapter 1, Chapter 2
-     * 5) Tim - Chapter 2, Chapter 13
-     * 6) Java IO API documentation
-     */
-
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         File rootDirectory;
@@ -44,29 +31,24 @@ public class Main {
         Thread printerThread = new Thread(new ResultPrinter(result1, result2, result3));
         printerThread.start();
 
-        try {
-            printerThread.join();
-        } catch (Exception e) {
-            System.out.println("Printer thread interrupted.");
-        }
-
-        scanner.close();
     }
 
-    public static long countWithOneThread(File rootDirectory) {
-        PdfCounterTask task = new PdfCounterTask(rootDirectory);
+public static long countWithOneThread(File rootDirectory) {
+    PdfCounterTask task = new PdfCounterTask(rootDirectory);
 
-        Thread t = new Thread(task);
-        t.start();
+    Thread t = new Thread(task);
+    t.start();
 
+    while (!task.isDone()) {
         try {
-            t.join();
+            Thread.sleep(10);
         } catch (Exception e) {
             System.out.println("Single thread interrupted.");
         }
-
-        return task.getCount();
     }
+
+    return task.getCount();
+}
 
     public static long countWithFourThreads(File rootDirectory) {
         File[] children = rootDirectory.listFiles();
@@ -107,17 +89,13 @@ public class Main {
         t3.start();
         t4.start();
 
-        try {
-            t1.join();
-            t2.join();
-            t3.join();
-            t4.join();
-        } catch (Exception e) {
-            System.out.println("Four-thread counting interrupted.");
-        }
-
-        return task1.getCount() + task2.getCount() + task3.getCount() + task4.getCount();
+while (!task1.isDone() || !task2.isDone() || !task3.isDone() || !task4.isDone()) {
+    try {
+        Thread.sleep(10);
+    } catch (Exception e) {
+        System.out.println("Four-thread counting interrupted.");
     }
+}
 
     public static long countWithThreadPool(File rootDirectory) {
         File[] children = rootDirectory.listFiles();
@@ -143,10 +121,15 @@ public class Main {
             executor.submit(task);
         }
 
-        executor.shutdown();
+executor.shutdown();
 
-        while (!executor.isTerminated()) {
-        }
+while (!executor.isTerminated()) {
+    try {
+        Thread.sleep(10);
+    } catch (Exception e) {
+        System.out.println("Thread pool interrupted");
+    }
+}
 
         long total = 0;
 
