@@ -1,10 +1,8 @@
 import java.io.File;
-import java.util.List;
 
 public class PdfCounterTask implements Runnable {
 
     private File file;
-    private List<File> files;
     private long count;
 
     private boolean done;
@@ -14,10 +12,11 @@ public class PdfCounterTask implements Runnable {
         this.file = file;
         this.done = false;
     }
+    
+    private File[] files;
 
-    public PdfCounterTask(List<File> files) {
+    public PdfCounterTask(File[] files) {
         this.files = files;
-        this.done = false;
     }
 
     public void run() {
@@ -26,9 +25,9 @@ public class PdfCounterTask implements Runnable {
         if (file != null) {
             count = countPdfFiles(file);
         } else if (files != null) {
-            for (int i = 0; i < files.size(); i++) {
-                count += countPdfFiles(files.get(i));
-            }
+        	for (int i = 0; i < files.length; i++) {
+        	    count += countPdfFiles(files[i]);
+        	}
         }
 
         synchronized (doneLock) {
